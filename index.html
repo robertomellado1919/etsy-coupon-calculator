@@ -58,7 +58,77 @@
   .caja p { margin: 0 0 10px; }
   .boton-toolkit { display: inline-block; margin-top: 10px; padding: 13px 22px; background: var(--ok); color: #fff; font-weight: 700; text-decoration: none; border-radius: 4px; }
   .boton-toolkit:hover, .boton-toolkit:focus { background: #3f6244; }
+  .faq details { border-top: 1px solid var(--linea); padding: 10px 0; }
+  .faq details:last-of-type { border-bottom: 1px solid var(--linea); }
+  .faq summary { cursor: pointer; font-weight: 600; }
+  .faq details p { margin: 8px 0 0; }
+  .otras ul { margin: 0; padding-left: 20px; }
+  .otras li { margin: 6px 0; }
 </style>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "FAQPage",
+ "mainEntity": [
+  {
+   "@type": "Question",
+   "name": "How do I know if an Etsy coupon will cost me money?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Enter your item price, shipping, Printify cost and the discount. The calculator shows your profit with and without the discount, after fees."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "What is the biggest discount I can run?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "The calculator works out the largest discount that still leaves you at or above zero profit, and also the largest one that keeps a minimum profit you choose."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Which Etsy fees does it use?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "The editable defaults are a US$0.20 listing fee, a 6.5% transaction fee and 3% + US$0.25 payment processing, with Offsite Ads off. Transaction and processing fees are applied to what the buyer pays, which is the discounted item price plus shipping."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Why can a 35% discount take more than 35% off my profit?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Your product cost and the listing fee do not shrink when the price drops, so the whole discount comes out of your profit, apart from the small drop in percentage fees."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Does it handle Offsite Ads?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Yes. Set a rate, or use the quick buttons for 0%, 12% and 15%. The default is 0%."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Does it include taxes, VAT or currency conversion?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "No. Those are not modeled; the fee rates are editable so you can match your own statement."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Is my data saved anywhere?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "No. Everything runs in your browser; nothing is sent or stored."
+   }
+  }
+ ]
+}
+</script>
 </head>
 <body>
 <main>
@@ -120,6 +190,26 @@
     <p>Your product cost and the US$0.20 listing fee do not shrink. That is why a 35% discount can take far more than 35% off your profit.</p>
     <p>The calculator shows your profit after the discount, the lowest price you can sell at without losing money, and the biggest discount you can offer. A minimum-order rule is included if your coupon needs one.</p>
     <p>Taxes, VAT and currency conversion are not modeled, and all fee rates can be edited to match your own statement.</p>
+  </section>
+
+  <section class="caja otras">
+    <h2>More free Etsy tools</h2>
+    <ul>
+      <li><a href="https://robertomellado1919.github.io/etsy-profit-calculator/">Etsy Fee &amp; Profit Calculator</a>: see what you keep from each sale after Etsy and Printify costs.</li>
+      <li><a href="https://robertomellado1919.github.io/etsy-listing-checker/">Etsy Listing Checker</a>: check a title, tags and description against Etsy&#x27;s limits.</li>
+      <li><a href="https://robertomellado1919.github.io/etsy-return-policy-generator/">Etsy Return Policy Generator</a>: write a return policy ready to paste into Shop Policies.</li>
+    </ul>
+  </section>
+
+  <section class="caja faq">
+    <h2>FAQ</h2>
+    <details><summary>How do I know if an Etsy coupon will cost me money?</summary><p>Enter your item price, shipping, Printify cost and the discount. The calculator shows your profit with and without the discount, after fees.</p></details>
+    <details><summary>What is the biggest discount I can run?</summary><p>The calculator works out the largest discount that still leaves you at or above zero profit, and also the largest one that keeps a minimum profit you choose.</p></details>
+    <details><summary>Which Etsy fees does it use?</summary><p>The editable defaults are a US$0.20 listing fee, a 6.5% transaction fee and 3% + US$0.25 payment processing, with Offsite Ads off. Transaction and processing fees are applied to what the buyer pays, which is the discounted item price plus shipping.</p></details>
+    <details><summary>Why can a 35% discount take more than 35% off my profit?</summary><p>Your product cost and the listing fee do not shrink when the price drops, so the whole discount comes out of your profit, apart from the small drop in percentage fees.</p></details>
+    <details><summary>Does it handle Offsite Ads?</summary><p>Yes. Set a rate, or use the quick buttons for 0%, 12% and 15%. The default is 0%.</p></details>
+    <details><summary>Does it include taxes, VAT or currency conversion?</summary><p>No. Those are not modeled; the fee rates are editable so you can match your own statement.</p></details>
+    <details><summary>Is my data saved anywhere?</summary><p>No. Everything runs in your browser; nothing is sent or stored.</p></details>
   </section>
 
   <section class="caja">
