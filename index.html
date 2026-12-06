@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Etsy Coupon &amp; Sale Calculator — Profit After Discount</title>
+<meta name="description" content="Etsy Coupon &amp; Sale Calculator: see your real profit after a coupon or sale, after Etsy fees and your Printify cost, and the biggest discount you can run without losing money. Free, runs in your browser." />
+<link rel="canonical" href="https://robertomellado1919.github.io/etsy-coupon-calculator/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Etsy Coupon &amp; Sale Calculator — Profit After Discount" />
+<meta property="og:description" content="See what you keep after an Etsy coupon or sale, and the biggest discount that still makes money. Free, runs in your browser." />
+<meta property="og:url" content="https://robertomellado1919.github.io/etsy-coupon-calculator/" />
+<style>
+  :root { --fondo:#f7f2ea; --panel:#fbf8f3; --tinta:#2f2e2b; --suave:#6b6a64; --linea:#e2d9ca; --ok:#4f7a54; --aviso:#b07a1e; --error:#a8433a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fondo); color: var(--tinta); font: 16px/1.55 "Helvetica Neue", Arial, sans-serif; }
+  main { max-width: 900px; margin: 0 auto; padding: 36px 20px 60px; }
+  h1 { font: 34px/1.2 Georgia, serif; margin: 0 0 6px; }
+  .bajada { color: var(--suave); margin: 0 0 26px; }
+  .enlace { background: none; border: none; padding: 0; font: inherit; color: var(--error); text-decoration: underline; cursor: pointer; }
+  .rejilla { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+  @media (max-width: 720px) { .rejilla { grid-template-columns: 1fr; } }
+  fieldset { border: 1px solid var(--linea); background: var(--panel); padding: 14px 18px 18px; margin: 0 0 18px; }
+  legend { font-weight: 600; padding: 0 6px; }
+  label { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 10px; font-size: 15px; }
+  label.radio { justify-content: flex-start; font-weight: normal; }
+  input[type=number] { width: 110px; padding: 7px 9px; font: inherit; border: 1px solid var(--linea); background: #fff; text-align: right; }
+  input[type=radio] { width: 16px; height: 16px; }
+  .ayuda { display: block; font-size: 13px; color: var(--suave); margin-top: 2px; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  td { padding: 7px 0; border-bottom: 1px solid var(--linea); }
+  td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.total td { font-weight: 700; font-size: 18px; border-bottom: none; padding-top: 14px; }
+  .resultado { position: sticky; top: 16px; background: var(--panel); border: 1px solid var(--linea); padding: 18px 20px; }
+  .grande { font: 44px/1.1 Georgia, serif; margin: 4px 0; }
+  .grande.malo { color: var(--error); }
+  .nota { font-size: 14px; color: var(--suave); margin-top: 14px; }
+  .nota b { color: var(--tinta); }
+  .nota.malo { color: var(--error); font-weight: 600; }
+  .resumen { font-weight: 700; font-size: 17px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--linea); }
+  .resumen.ok { color: var(--ok); }
+  .resumen.malo { color: var(--error); }
+  footer { margin-top: 36px; font-size: 13px; color: var(--suave); }
+  .ayuda.error, .error { color: var(--error); }
+  .semaforo { display: inline-block; padding: 4px 12px; border-radius: 14px; font-weight: 700; font-size: 15px; color: #fff; }
+  .semaforo.verde { background: var(--ok); } .semaforo.amarillo { background: var(--aviso); } .semaforo.rojo { background: var(--error); }
+  input[type=text] { width: 110px; padding: 5px 8px; border: 1px solid var(--linea); border-radius: 4px; background: #fff; font: inherit; text-align: right; }
+  select { padding: 5px; font: inherit; border: 1px solid var(--linea); background: #fff; }
+  tr.perdida td { color: var(--error); font-weight: 600; }
+  td, th { padding: 5px 4px; text-align: right; border-bottom: 1px solid var(--linea); } td:first-child, th:first-child { text-align: left; }
+  button.accion { margin-top: 12px; padding: 8px 16px; font: inherit; border: 1px solid var(--tinta); background: var(--tinta); color: #fff; border-radius: 4px; cursor: pointer; }
+  textarea.copia { width: 100%; height: 130px; margin-top: 8px; font: 13px monospace; }
+  .atajos button { font: inherit; font-size: 13px; margin-left: 4px; padding: 2px 8px; border: 1px solid var(--linea); background: #fff; border-radius: 10px; cursor: pointer; }
+  .privado { font-size: 13px; color: var(--suave); margin: -14px 0 22px; }
+
+  .caja { margin-top: 40px; background: var(--panel); border: 1px solid var(--linea); padding: 20px 22px; }
+  .caja h2 { font: 24px/1.2 Georgia, serif; margin: 0 0 10px; }
+  .caja p { margin: 0 0 10px; }
+  .boton-toolkit { display: inline-block; margin-top: 10px; padding: 13px 22px; background: var(--ok); color: #fff; font-weight: 700; text-decoration: none; border-radius: 4px; }
+  .boton-toolkit:hover, .boton-toolkit:focus { background: #3f6244; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Etsy Coupon &amp; Sale Calculator</h1>
+  <p class="bajada">Don't run a sale that costs you money. Enter your price, Printify cost and a discount: see your profit after fees and the biggest discount you can afford. <button type="button" id="ejemplo" class="enlace">Try a risky example</button></p>
+  <p class="privado">Your numbers never leave your device. Estimate for planning, not tax or financial advice.</p>
+
+  <div class="rejilla">
+    <div>
+      <fieldset>
+        <legend>Your price and cost</legend>
+        <label for="precio">Item price (US$) <input type="text" inputmode="decimal" id="precio" value="24.99" /></label>
+        <label for="costo">Printify product cost (US$) <input type="text" inputmode="decimal" id="costo" value="9.00" /></label>
+        <label for="envio">Shipping charged to buyer (US$) <input type="text" inputmode="decimal" id="envio" value="0" /></label>
+        <label for="costoEnvio">Printify shipping cost (US$) <input type="text" inputmode="decimal" id="costoEnvio" value="0" /></label>
+      </fieldset>
+      <fieldset>
+        <legend>Discount</legend>
+        <label for="tipo">Type <select id="tipo"><option value="percent">Percent off (sale or coupon)</option><option value="fixed">Fixed amount off (US$)</option></select></label>
+        <label for="descuento">Discount value <input type="text" inputmode="decimal" id="descuento" value="20" /></label>
+        <label for="minTipo">Minimum profit you want <select id="minTipo"><option value="usd">US$ per order</option><option value="pct">% of order total</option></select></label>
+        <label for="minValor">Minimum value (optional) <input type="text" inputmode="decimal" id="minValor" value="" placeholder="none" /></label>
+      </fieldset>
+      <fieldset>
+        <legend>Fees (editable defaults)</legend>
+        <label for="fListado">Listing fee (US$) <input type="text" inputmode="decimal" id="fListado" value="0.20" /></label>
+        <label for="fTrans">Transaction fee (%) <input type="text" inputmode="decimal" id="fTrans" value="6.5" /></label>
+        <label for="fProcPct">Payment processing (%) <input type="text" inputmode="decimal" id="fProcPct" value="3" /></label>
+        <label for="fProcFijo">Payment processing, fixed (US$) <input type="text" inputmode="decimal" id="fProcFijo" value="0.25" /></label>
+        <label for="fAds">Offsite Ads (%) <input type="text" inputmode="decimal" id="fAds" value="0" /></label>
+        <span class="ayuda atajos">Offsite Ads quick set: <button type="button" data-ads="0">0%</button><button type="button" data-ads="12">12%</button><button type="button" data-ads="15">15%</button></span>
+        <span class="ayuda">Fees are editable defaults. Etsy changes them and they vary by country. Check Etsy's current fee page and verify yours in Etsy (last reviewed Nov 2026). <button type="button" id="resetFees">Reset to defaults</button></span>
+      </fieldset>
+    </div>
+
+    <div>
+      <section class="resultado" aria-live="polite">
+        <div>Profit per order</div>
+        <div class="grande" id="ganancia">—</div>
+        <div><span id="semaforo" class="semaforo"></span> <span id="margenTexto" class="ayuda"></span></div>
+        <p class="error" id="errores"></p>
+        <table id="detalle"></table>
+        <h2 style="font:20px Georgia,serif;margin:20px 0 6px">No discount vs. with discount</h2>
+        <table id="comparar"></table>
+        <p class="nota" id="perdida"></p>
+        <p class="resumen" id="maximo"></p>
+        <p class="nota" id="maximoMargen"></p>
+        <h2 style="font:20px Georgia,serif;margin:20px 0 6px">Profit at common discounts</h2>
+        <table id="escala"></table>
+        <button type="button" class="accion" id="copiar">Copy summary</button>
+        <textarea class="copia" id="copia" readonly hidden aria-label="Summary text"></textarea>
+      </section>
+    </div>
+  </div>
+
+    <section class="caja">
+    <h2>How the coupon math works</h2>
+    <p>A discount lowers the item price, and Etsy's transaction fee (6.5%) and payment processing (3% + US$0.25 in the US) are charged on what the buyer actually pays, so the fees shrink a little with the price.</p>
+    <p>Your product cost and the US$0.20 listing fee do not shrink. That is why a 35% discount can take far more than 35% off your profit.</p>
+    <p>The calculator shows your profit after the discount, the lowest price you can sell at without losing money, and the biggest discount you can offer. A minimum-order rule is included if your coupon needs one.</p>
+    <p>Taxes, VAT and currency conversion are not modeled, and all fee rates can be edited to match your own statement.</p>
+  </section>
+
+  <section class="caja">
+    <h2>Need the rest of your Etsy toolkit?</h2>
+    <p>Ten browser tools for Etsy sellers: profit calculator, listing checker, coupon calculator, tag gap analyzer and more. One payment, no subscription.</p>
+    <a class="boton-toolkit" href="https://tooler.gumroad.com/l/etsy-seller-toolkit">Get the Etsy Seller Toolkit — 10 tools, $9</a>
+  </section>
+
+  <footer>Made by Tooler. Defaults checked Nov 2026: listing US$0.20, transaction 6.5%, payment processing 3% + US$0.25, Offsite Ads off. Transaction and processing fees are applied to the order total (item price after discount plus shipping charged). Taxes, VAT, currency conversion and Offsite Ads eligibility are not modeled; Offsite Ads only applies to orders it brings in. The Printify costs are typed by you; nothing is read from Printify. Not affiliated with Etsy or Printify.</footer>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const usd = (c) => (c < 0 ? "−" : "") + "US$" + (Math.abs(c) / 100).toFixed(2);
+
+  // === LOGICA PURA START ===
+  // Dinero en centavos enteros; porcentajes como número (6.5 = 6,5 %).
+  const MAX_USD = 1000000;
+  function leer(texto) { // devuelve null si vacío, NaN si inválido o negativo
+    if (texto === null || texto === undefined) return null;
+    let s = String(texto).trim().replace(/^US?\$/i, "").replace(/\s/g, "");
+    if (s === "") return null;
+    if (s.indexOf(",") >= 0 && s.indexOf(".") >= 0) s = s.replace(/,/g, "");
+    else s = s.replace(",", ".");
+    if (!/^\d*\.?\d+$|^\d+\.$/.test(s)) return NaN;
+    const n = Number(s);
+    return n > MAX_USD ? NaN : n;
+  }
+  const aCent = (usdN) => Math.round(usdN * 100);
+
+  // inp: {P,C,S,Cs (centavos), tipo:'percent'|'fixed', valor, minTipo:'usd'|'pct'|null, minValor,
+  //       listado, procFijo (centavos), trans, procPct, ads (porcentajes)}
+  function tasa(inp) { return 1 - (inp.trans + inp.procPct + inp.ads) / 100; }
+  function fijos(inp) { return inp.listado + inp.procFijo; }
+
+  function precioConDescuento(inp, tipo, valor) {
+    if (tipo === "fixed") return Math.max(0, inp.P - aCent(valor));
+    return Math.round(inp.P * (100 - Math.min(valor, 100)) / 100);
+  }
+
+  function ventaConPrecio(inp, Pd) {
+    const R = Pd + inp.S;
+    const cTrans = Math.round(R * inp.trans / 100);
+    const cProc = Math.round(R * inp.procPct / 100) + inp.procFijo;
+    const cAds = Math.round(R * inp.ads / 100);
+    const cList = inp.listado;
+    const fees = cTrans + cProc + cAds + cList;
+    const ganancia = R - fees - inp.C - inp.Cs;
+    return { Pd, R, cTrans, cProc, cAds, cList, fees, costo: inp.C + inp.Cs, ganancia, margen: R > 0 ? ganancia / R : null };
+  }
+
+  function cumple(inp, v, objetivo) { // objetivo: {usd:centavos} o {pct:número}
+    if (objetivo && objetivo.pct !== undefined) return v.R > 0 && v.ganancia * 100 >= objetivo.pct * v.R;
+    return v.ganancia >= (objetivo ? objetivo.usd : 0);
+  }
+
+  // Precio mínimo (centavos) que cumple el objetivo; null si inalcanzable.
+  function precioMinimo(inp, objetivo) {
+    const k = tasa(inp);
+    if (k <= 0) return null;
+    const base = fijos(inp) + inp.C + inp.Cs;
+    let Pd;
+    if (objetivo && objetivo.pct !== undefined) {
+      const r = objetivo.pct / 100;
+      if (k - r <= 0) return null;
+      Pd = Math.ceil(base / (k - r) - inp.S);
+    } else {
+      Pd = Math.ceil((base + (objetivo ? objetivo.usd : 0)) / k - inp.S);
+    }
+    Pd = Math.max(0, Pd - 3);
+    let guard = 0;
+    while (!cumple(inp, ventaConPrecio(inp, Pd), objetivo) && guard++ < 100000) Pd++;
+    if (guard >= 100000) return null;
+    guard = 0;
+    while (Pd > 0 && cumple(inp, ventaConPrecio(inp, Pd - 1), objetivo) && guard++ < 100) Pd--;
+    return Pd;
+  }
+
+  // Descuento máximo, redondeado hacia abajo (0,1 % o centavo).
+  function descuentoMaximo(inp, objetivo) {
+    const Pmin = precioMinimo(inp, objetivo);
+    if (Pmin === null) return { estado: "inalcanzable" };
+    if (Pmin > inp.P) return { estado: "ninguno", precioMinimo: Pmin };
+    const fijoCent = inp.P - Pmin; // centavos que se pueden restar
+    let milesimas = Math.min(1000, Math.floor(fijoCent * 1000 / inp.P));
+    let g = 0;
+    while (milesimas > 0 && g++ < 1000 &&
+      !cumple(inp, ventaConPrecio(inp, Math.round(inp.P * (1000 - milesimas) / 1000)), objetivo)) milesimas--;
+    return { estado: "ok", precioMinimo: Pmin, fijoCent, pct: milesimas / 10 };
+  }
+
+  function semaforo(v, inp) {
+    if (v.ganancia < 0) return "rojo";
+    if (inp.minTipo && inp.minValor !== null && inp.minValor !== undefined) {
+      const o = inp.minTipo === "pct" ? { pct: inp.minValor } : { usd: aCent(inp.minValor) };
+      return cumple(inp, v, o) && v.ganancia > 0 ? "verde" : "amarillo";
+    }
+    return v.ganancia > 0 && v.margen !== null && v.margen >= 0.10 ? "verde" : "amarillo";
+  }
+
+  function validar(inp) {
+    const e = [];
+    if (!(inp.P > 0)) e.push("Enter an item price above 0.");
+    if (tasa(inp) <= 0) e.push("Fees add up to 100% or more; check the percentages.");
+    return e;
+  }
+  const ESCENARIOS = [10, 15, 20, 25, 30, 40, 50];
+  // Compara la venta sin descuento con la venta con descuento: cuánta ganancia cuesta la oferta.
+  function comparar(inp, Pd) {
+    const a = ventaConPrecio(inp, inp.P), b = ventaConPrecio(inp, Pd);
+    return { sin: a, con: b, perdida: a.ganancia - b.ganancia };
+  }
+  // === LOGICA PURA END ===
+
+  const ids = ["precio","costo","envio","costoEnvio","descuento","minValor","fListado","fTrans","fProcPct","fProcFijo","fAds"];
+  const CLAVE = "etsyCouponFees";
+  let fijoMal = false;
+
+  function leerEntradas() {
+    const errores = [];
+    const v = {};
+    ids.forEach((id) => {
+      const x = leer($(id).value);
+      if (Number.isNaN(x)) errores.push("“" + $(id).previousSibling.textContent.trim() + "”: enter a number from 0 up (no negatives).");
+      v[id] = x === null || Number.isNaN(x) ? null : x;
+    });
+    const z = (id, d) => (v[id] === null ? d : v[id]);
+    const minOk = v.minValor !== null;
+    const inp = {
+      P: aCent(z("precio", 0)), C: aCent(z("costo", 0)), S: aCent(z("envio", 0)), Cs: aCent(z("costoEnvio", 0)),
+      tipo: $("tipo").value, valor: z("descuento", 0),
+      minTipo: minOk ? $("minTipo").value : null, minValor: minOk ? v.minValor : null,
+      listado: aCent(z("fListado", 0)), procFijo: aCent(z("fProcFijo", 0)),
+      trans: z("fTrans", 0), procPct: z("fProcPct", 0), ads: z("fAds", 0),
+    };
+    if (inp.tipo === "percent" && inp.valor > 100) errores.push("A percent discount can't be above 100%.");
+    return { inp, errores };
+  }
+
+  let ultimoResumen = "";
+  function actualizar() {
+    const { inp, errores } = leerEntradas();
+    const todos = errores.concat(validar(inp));
+    $("errores").textContent = todos.join(" ");
+    const det = $("detalle"), esc = $("escala");
+    det.textContent = ""; esc.textContent = "";
+    $("maximo").textContent = ""; $("maximoMargen").textContent = "";
+    if (todos.length) {
+      $("ganancia").textContent = "—"; $("semaforo").textContent = ""; $("semaforo").className = "semaforo";
+      $("margenTexto").textContent = ""; ultimoResumen = ""; return;
+    }
+    if (inp.tipo === "percent" && inp.valor > 100) inp.valor = 100;
+    const Pd = precioConDescuento(inp, inp.tipo, inp.valor);
+    const v = ventaConPrecio(inp, Pd);
+    $("ganancia").textContent = usd(v.ganancia);
+    $("ganancia").style.color = v.ganancia < 0 ? "var(--error)" : "";
+    const sem = semaforo(v, inp);
+    const etiqueta = { verde: "Good", amarillo: v.ganancia === 0 ? "Break-even" : "Thin", rojo: "Losing money" }[sem];
+    $("semaforo").textContent = etiqueta; $("semaforo").className = "semaforo " + sem;
+    $("margenTexto").textContent = v.margen === null ? "" : "Margin: " + (v.margen * 100).toFixed(1) + "% of the order total";
+
+    const filas = [
+      ["Price after discount", usd(v.Pd)],
+      ["Shipping charged", usd(inp.S)],
+      ["Order total", usd(v.R)],
+      ["Listing fee", "−" + usd(v.cList).replace("−", "")],
+      ["Transaction fee", "−" + usd(v.cTrans).replace("−", "")],
+      ["Payment processing", "−" + usd(v.cProc).replace("−", "")],
+    ];
+    if (inp.ads > 0) filas.push(["Offsite Ads", "−" + usd(v.cAds).replace("−", "")]);
+    filas.push(["Printify cost (product + shipping)", "−" + usd(v.costo).replace("−", "")]);
+    filas.push(["Profit", usd(v.ganancia)]);
+    filas.forEach(([a, b]) => { const tr = document.createElement("tr"); const t1 = document.createElement("td"); const t2 = document.createElement("td"); t1.textContent = a; t2.textContent = b; tr.append(t1, t2); det.append(tr); });
+
+    const cmp = comparar(inp, Pd), ct = $("comparar");
+    ct.textContent = "";
+    [["", "No discount", "With discount"], ["Buyer pays", usd(cmp.sin.R), usd(cmp.con.R)], ["Profit", usd(cmp.sin.ganancia), usd(cmp.con.ganancia)],
+      ["Margin", cmp.sin.margen === null ? "—" : (cmp.sin.margen * 100).toFixed(1) + "%", cmp.con.margen === null ? "—" : (cmp.con.margen * 100).toFixed(1) + "%"]].forEach((r, n) => {
+      const tr = document.createElement("tr");
+      r.forEach((x) => { const c = document.createElement(n === 0 ? "th" : "td"); c.textContent = x; tr.append(c); });
+      ct.append(tr);
+    });
+    $("perdida").textContent = "This discount costs you " + usd(cmp.perdida) + " of profit on every order.";
+    $("perdida").style.color = cmp.con.ganancia < 0 ? "var(--error)" : "";
+
+    const dm = descuentoMaximo(inp, null);
+    let txtMax;
+    if (dm.estado === "ok") txtMax = "Biggest discount without losing money: " + dm.pct.toFixed(1) + "% (" + usd(dm.fijoCent) + " off).";
+    else if (dm.estado === "ninguno") txtMax = "No discount possible: even at full price this order loses money.";
+    else txtMax = "No discount is possible with these fees.";
+    $("maximo").textContent = txtMax;
+    let txtMin = "";
+    if (inp.minTipo) {
+      const obj = inp.minTipo === "pct" ? { pct: inp.minValor } : { usd: aCent(inp.minValor) };
+      const dm2 = descuentoMaximo(inp, obj);
+      const que = inp.minTipo === "pct" ? inp.minValor + "%" : usd(aCent(inp.minValor));
+      if (dm2.estado === "ok") txtMin = "Biggest discount that still keeps " + que + " minimum profit: " + dm2.pct.toFixed(1) + "% (" + usd(dm2.fijoCent) + " off).";
+      else if (dm2.estado === "inalcanzable") txtMin = "That margin is not reachable with these fees.";
+      else txtMin = "No discount possible: at full price you don't reach " + que + " minimum profit.";
+    }
+    $("maximoMargen").textContent = txtMin;
+
+    const hd = document.createElement("tr");
+    ["Discount", "Price", "Profit", "Margin"].forEach((h) => { const th = document.createElement("th"); th.textContent = h; hd.append(th); });
+    esc.append(hd);
+    const lineas = [];
+    [0].concat(ESCENARIOS).forEach((p) => {
+      const w = ventaConPrecio(inp, precioConDescuento(inp, "percent", p));
+      const tr = document.createElement("tr");
+      if (w.ganancia < 0) tr.className = "perdida";
+      const m = w.margen === null ? "—" : (w.margen * 100).toFixed(1) + "%";
+      [p + "% off", usd(w.Pd), usd(w.ganancia), m].forEach((x) => { const td = document.createElement("td"); td.textContent = x; tr.append(td); });
+      esc.append(tr);
+      lineas.push(p + "% off: price " + usd(w.Pd) + ", profit " + usd(w.ganancia) + ", margin " + m);
+    });
+
+    ultimoResumen = ["Etsy Coupon & Sale Calculator",
+      "Item price " + usd(inp.P) + ", Printify cost " + usd(inp.C + inp.Cs) + ", discount " + (inp.tipo === "fixed" ? usd(aCent(inp.valor)) : inp.valor + "%") + ".",
+      "Profit per order: " + usd(v.ganancia) + (v.margen === null ? "" : " (" + (v.margen * 100).toFixed(1) + "% margin)") + " - " + etiqueta + ".",
+      txtMax, txtMin].filter(Boolean).concat(lineas).join("\n");
+    guardar();
+  }
+
+  function guardar() {
+    try { localStorage.setItem(CLAVE, JSON.stringify(["fListado","fTrans","fProcPct","fProcFijo","fAds"].map((i) => $(i).value))); } catch (e) { fijoMal = true; }
+  }
+  function cargar() {
+    try {
+      const s = JSON.parse(localStorage.getItem(CLAVE) || "null");
+      if (Array.isArray(s) && s.length === 5) ["fListado","fTrans","fProcPct","fProcFijo","fAds"].forEach((i, n) => { if (typeof s[n] === "string" && !Number.isNaN(leer(s[n]))) $(i).value = s[n]; });
+    } catch (e) { fijoMal = true; }
+  }
+
+  $("copiar").addEventListener("click", () => {
+    const ta = $("copia");
+    ta.value = ultimoResumen || "Fix the highlighted numbers first.";
+    const mostrar = () => { ta.hidden = false; ta.focus(); ta.select(); };
+    if (navigator.clipboard && navigator.clipboard.writeText && ultimoResumen) {
+      navigator.clipboard.writeText(ultimoResumen).then(() => { $("copiar").textContent = "Copied!"; setTimeout(() => { $("copiar").textContent = "Copy summary"; }, 1500); }, mostrar);
+    } else mostrar();
+  });
+  $("resetFees").addEventListener("click", () => {
+    ["fListado","0.20","fTrans","6.5","fProcPct","3","fProcFijo","0.25","fAds","0"].forEach((x, i, a) => { if (i % 2 === 0) $(x).value = a[i + 1]; });
+    actualizar();
+  });
+  document.querySelectorAll("[data-ads]").forEach((b) => b.addEventListener("click", () => { $("fAds").value = b.dataset.ads; actualizar(); }));
+
+  const EJEMPLO = { precio: "15.00", costo: "9.50", envio: "0", costoEnvio: "0", descuento: "35", minValor: "2" };
+  $("ejemplo").addEventListener("click", () => {
+    Object.keys(EJEMPLO).forEach((k) => { $(k).value = EJEMPLO[k]; });
+    $("tipo").value = "percent"; $("minTipo").value = "usd";
+    actualizar();
+  });
+
+  document.querySelectorAll("input, select").forEach((el) => el.addEventListener("input", actualizar));
+  cargar();
+  $("ejemplo").click();
+  // actualizar();
+</script>
+</body>
+</html>
