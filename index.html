@@ -64,6 +64,7 @@
   .faq details p { margin: 8px 0 0; }
   .otras ul { margin: 0; padding-left: 20px; }
   .otras li { margin: 6px 0; }
+  .moneda { margin: 0 0 18px; } .moneda label { display: block; margin: 0; font-weight: 600; } .moneda select { margin-left: 8px; }
 </style>
 <script type="application/ld+json">
 {
@@ -136,28 +137,30 @@
   <p class="bajada">Don't run a sale that costs you money. Enter your price, Printify cost and a discount: see your profit after fees and the biggest discount you can afford. <button type="button" id="ejemplo" class="enlace">Try a risky example</button></p>
   <p class="privado">Your numbers never leave your device. Estimate for planning, not tax or financial advice.</p>
 
+  <div class="moneda"><label for="moneda">Currency <select id="moneda"><option value="USD">US$ (USD)</option><option value="GBP">£ (GBP)</option><option value="EUR">€ (EUR)</option><option value="CAD">CA$ (CAD)</option><option value="AUD">AU$ (AUD)</option></select></label><span class="ayuda">Pick your shop currency. Fees stay editable, so you can match Etsy's rates for your country.</span></div>
+
   <div class="rejilla">
     <div>
       <fieldset>
         <legend>Your price and cost</legend>
-        <label for="precio">Item price (US$) <input type="text" inputmode="decimal" id="precio" value="24.99" /></label>
-        <label for="costo">Printify product cost (US$) <input type="text" inputmode="decimal" id="costo" value="9.00" /></label>
-        <label for="envio">Shipping charged to buyer (US$) <input type="text" inputmode="decimal" id="envio" value="0" /></label>
-        <label for="costoEnvio">Printify shipping cost (US$) <input type="text" inputmode="decimal" id="costoEnvio" value="0" /></label>
+        <label for="precio" data-t="Item price ({m})">Item price (US$) <input type="text" inputmode="decimal" id="precio" value="24.99" /></label>
+        <label for="costo" data-t="Printify product cost ({m})">Printify product cost (US$) <input type="text" inputmode="decimal" id="costo" value="9.00" /></label>
+        <label for="envio" data-t="Shipping charged to buyer ({m})">Shipping charged to buyer (US$) <input type="text" inputmode="decimal" id="envio" value="0" /></label>
+        <label for="costoEnvio" data-t="Printify shipping cost ({m})">Printify shipping cost (US$) <input type="text" inputmode="decimal" id="costoEnvio" value="0" /></label>
       </fieldset>
       <fieldset>
         <legend>Discount</legend>
-        <label for="tipo">Type <select id="tipo"><option value="percent">Percent off (sale or coupon)</option><option value="fixed">Fixed amount off (US$)</option></select></label>
+        <label for="tipo">Type <select id="tipo"><option value="percent">Percent off (sale or coupon)</option><option value="fixed" data-t="Fixed amount off ({m})">Fixed amount off (US$)</option></select></label>
         <label for="descuento">Discount value <input type="text" inputmode="decimal" id="descuento" value="20" /></label>
-        <label for="minTipo">Minimum profit you want <select id="minTipo"><option value="usd">US$ per order</option><option value="pct">% of order total</option></select></label>
+        <label for="minTipo">Minimum profit you want <select id="minTipo"><option value="usd" data-t="{m} per order">US$ per order</option><option value="pct">% of order total</option></select></label>
         <label for="minValor">Minimum value (optional) <input type="text" inputmode="decimal" id="minValor" value="" placeholder="none" /></label>
       </fieldset>
       <fieldset>
         <legend>Fees (editable defaults)</legend>
-        <label for="fListado">Listing fee (US$) <input type="text" inputmode="decimal" id="fListado" value="0.20" /></label>
+        <label for="fListado" data-t="Listing fee ({m})">Listing fee (US$) <input type="text" inputmode="decimal" id="fListado" value="0.20" /></label>
         <label for="fTrans">Transaction fee (%) <input type="text" inputmode="decimal" id="fTrans" value="6.5" /></label>
         <label for="fProcPct">Payment processing (%) <input type="text" inputmode="decimal" id="fProcPct" value="3" /></label>
-        <label for="fProcFijo">Payment processing, fixed (US$) <input type="text" inputmode="decimal" id="fProcFijo" value="0.25" /></label>
+        <label for="fProcFijo" data-t="Payment processing, fixed ({m})">Payment processing, fixed (US$) <input type="text" inputmode="decimal" id="fProcFijo" value="0.25" /></label>
         <label for="fAds">Offsite Ads (%) <input type="text" inputmode="decimal" id="fAds" value="0" /></label>
         <span class="ayuda atajos">Offsite Ads quick set: <button type="button" data-ads="0">0%</button><button type="button" data-ads="12">12%</button><button type="button" data-ads="15">15%</button></span>
         <span class="ayuda">Fees are editable defaults. Etsy changes them and they vary by country. Check Etsy's current fee page and verify yours in Etsy (last reviewed Nov 2026). <button type="button" id="resetFees">Reset to defaults</button></span>
@@ -233,14 +236,33 @@
 </main>
 <script>
   const $ = (id) => document.getElementById(id);
-  const usd = (c) => (c < 0 ? "−" : "") + "US$" + (Math.abs(c) / 100).toFixed(2);
+  const MONEDAS = { USD: "US$", GBP: "£", EUR: "€", CAD: "CA$", AUD: "AU$" };
+  const CLAVE_MONEDA = "tooler.currency.v1";
+  let moneda = "USD";
+  try { const g = localStorage.getItem(CLAVE_MONEDA); if (g && Object.prototype.hasOwnProperty.call(MONEDAS, g)) moneda = g; } catch (e) {}
+  const simb = () => MONEDAS[moneda];
+  function etiquetasMoneda() {
+    $("moneda").value = moneda;
+    document.querySelectorAll("[data-t]").forEach((e) => {
+      const s = e.dataset.t.replace("{m}", simb());
+      if (e.tagName === "OPTION") e.textContent = s; else if (e.firstChild) e.firstChild.nodeValue = s + " ";
+    });
+  }
+  $("moneda").addEventListener("change", () => {
+    const v = $("moneda").value;
+    if (!Object.prototype.hasOwnProperty.call(MONEDAS, v)) return;
+    moneda = v;
+    try { localStorage.setItem(CLAVE_MONEDA, v); } catch (e) {}
+    etiquetasMoneda(); actualizar(); if (typeof dibujarLista === "function") dibujarLista();
+  });
+  const usd = (c) => (c < 0 ? "−" : "") + simb() + (Math.abs(c) / 100).toFixed(2);
 
   // === LOGICA PURA START ===
   // Dinero en centavos enteros; porcentajes como número (6.5 = 6,5 %).
   const MAX_USD = 1000000;
   function leer(texto) { // devuelve null si vacío, NaN si inválido o negativo
     if (texto === null || texto === undefined) return null;
-    let s = String(texto).trim().replace(/^US?\$/i, "").replace(/\s/g, "");
+    let s = String(texto).trim().replace(/^(?:US?|CA|AU)\$|^[£€]/i, "").replace(/\s/g, "");
     if (s === "") return null;
     if (s.indexOf(",") >= 0 && s.indexOf(".") >= 0) s = s.replace(/,/g, "");
     else s = s.replace(",", ".");
@@ -476,6 +498,7 @@
 
   document.querySelectorAll("input, select").forEach((el) => el.addEventListener("input", actualizar));
   cargar();
+  etiquetasMoneda();
   $("ejemplo").click();
   // actualizar();
 </script>
