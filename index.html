@@ -174,6 +174,7 @@
         <div><span id="semaforo" class="semaforo"></span> <span id="margenTexto" class="ayuda"></span></div>
         <p class="error" id="errores"></p>
         <table id="detalle"></table>
+        <p class="nota" id="notaFees">Compare with Shop Manager → Finances → Payment account.</p>
         <h2 style="font:20px Georgia,serif;margin:20px 0 6px">No discount vs. with discount</h2>
         <table id="comparar"></table>
         <p class="nota" id="perdida"></p>
@@ -360,6 +361,15 @@
     const a = ventaConPrecio(inp, inp.P), b = ventaConPrecio(inp, Pd);
     return { sin: a, con: b, perdida: a.ganancia - b.ganancia };
   }
+  // Una línea por comisión con su cuenta (fmt formatea centavos); la suma de las líneas es exactamente v.fees.
+  function lineasComision(inp, v, fmt) {
+    const base = fmt(v.R);
+    const L = [["Listing fee", v.cList, "Listing fee"]];
+    L.push(["Transaction fee", v.cTrans, "Transaction fee: " + inp.trans + "% × " + base + " ="]);
+    L.push(["Payment processing", v.cProc, "Payment processing: " + inp.procPct + "% × " + base + " + " + fmt(inp.procFijo) + " ="]);
+    if (inp.ads > 0) L.push(["Offsite Ads", v.cAds, "Offsite Ads: " + inp.ads + "% × " + base + " ="]);
+    return L;
+  }
   // === LOGICA PURA END ===
 
   const ids = ["precio","costo","envio","costoEnvio","descuento","minValor","fListado","fTrans","fProcPct","fProcFijo","fAds"];
@@ -413,11 +423,9 @@
       ["Price after discount", usd(v.Pd)],
       ["Shipping charged", usd(inp.S)],
       ["Order total", usd(v.R)],
-      ["Listing fee", "−" + usd(v.cList).replace("−", "")],
-      ["Transaction fee", "−" + usd(v.cTrans).replace("−", "")],
-      ["Payment processing", "−" + usd(v.cProc).replace("−", "")],
     ];
-    if (inp.ads > 0) filas.push(["Offsite Ads", "−" + usd(v.cAds).replace("−", "")]);
+    lineasComision(inp, v, usd).forEach(([, cent, texto]) => filas.push([texto, "−" + usd(cent).replace("−", "")]));
+    filas.push(["Total fees", "−" + usd(v.fees).replace("−", "")]);
     filas.push(["Printify cost (product + shipping)", "−" + usd(v.costo).replace("−", "")]);
     filas.push(["Profit", usd(v.ganancia)]);
     filas.forEach(([a, b]) => { const tr = document.createElement("tr"); const t1 = document.createElement("td"); const t2 = document.createElement("td"); t1.textContent = a; t2.textContent = b; tr.append(t1, t2); det.append(tr); });
